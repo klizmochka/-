@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Todo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+
+<body class="bg-gray-100 p-6">
+<div x-data="todo()" class="max-w-md mx-auto bg-white p-4 rounded shadow">
+
+  <!-- Добавление -->
+  <div class="flex mb-3">
+    <input x-model="text" class="border flex-1 px-2 py-1 mr-2" placeholder="Новая задача">
+    <button @click="add" class="bg-green-500 text-white px-3 rounded">Добавить</button>
+  </div>
+
+  <!-- Эмодзи -->
+  <div class="flex gap-2 mb-3">
+    <template x-for="e in emojis">
+      <button @click="emoji=e" x-text="e"></button>
+    </template>
+  </div>
+
+  <!-- Список -->
+  <template x-for="(task, index) in tasks" :key="task.id">
+    <div
+      x-transition
+      class="flex items-center justify-between border-b py-2"
+    >
+      <div class="flex items-center gap-2">
+        <input type="checkbox" x-model="task.done">
+        <span :class="task.done && 'line-through'" x-text="task.text"></span>
+        <span x-text="task.emoji"></span>
+      </div>
+      <button @click="remove(index)" class="text-red-500">✕</button>
+    </div>
+  </template>
+
+  <!-- Счётчики -->
+  <div class="mt-4 text-sm">
+    Всего задач: <span x-text="tasks.length"></span><br>
+    Выполнено: <span x-text="tasks.filter(t=>t.done).length"></span>
+  </div>
+
+</div>
+
+<script>
+function todo() {
+  return {
+    text: '',
+    emoji: '🙂',
+    emojis: ['🙂','🔥','✅','🚀'],
+    tasks: [],
+    add() {
+      if (!this.text) return;
+      this.tasks.push({
+        id: Date.now(),
+        text: this.text,
+        emoji: this.emoji,
+        done: false
+      });
+      this.text = '';
+    },
+    remove(index) {
+      this.tasks.splice(index, 1);
+    }
+  }
+}
+</script>
+</body>
+</html>
